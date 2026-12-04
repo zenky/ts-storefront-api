@@ -134,6 +134,7 @@ export interface StoreSettings {
     };
   } | null;
   legal: {
+    acceptance_placement?: LegalAcceptancePlacement[];
     documents: {
       available: AvailableLegalDocumentType[];
     };
@@ -199,6 +200,12 @@ export enum LegalDocumentType {
 }
 
 export type AvailableLegalDocumentType = Exclude<LegalDocumentType, LegalDocumentType.LoyaltyRules>;
+
+export enum LegalAcceptancePlacement {
+  Authentication = 'authentication',
+  Contacts = 'contacts',
+  Checkout = 'checkout',
+}
 
 export interface MultiBrandSalesChannel {
   id: string;

@@ -218,6 +218,12 @@ The store settings expose the list of available legal documents via
 The `loyalty_rules` document is not listed there — it is available whenever
 `store.settings.loyalty.enabled` is `true`.
 
+`store.settings.legal.acceptance_placement` lists where the storefront should show
+legal documents acceptance checkboxes (values of `LegalAcceptancePlacement`, no duplicates,
+may be empty): `authentication` (sign up and sign in), `contacts` (contact details for
+guest checkout) and `checkout` (order checkout). The backend default is
+`['authentication', 'contacts']`.
+
 #### `getLegalProfile`
 
 ```ts
