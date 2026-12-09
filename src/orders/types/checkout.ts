@@ -44,9 +44,9 @@ export interface OrderCheckoutResult {
   };
   online_payment: {
     required: boolean;
-    url?: string | null;
+    url: string | null;
     /** @deprecated The API does not return this field, use `url`. */
-    payment_page_url: string | null;
+    payment_page_url?: string | null;
     transaction_id: string | null;
     /** Present only for SBP payments. */
     action?: SbpPaymentAction;
