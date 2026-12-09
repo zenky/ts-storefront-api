@@ -790,11 +790,13 @@ Identifiers of supported order payment methods. Used in `OrderPaymentMethod.id` 
 enum PaymentMethod {
   Cash = 'cash',
   CreditCard = 'credit-card',
+  MobileBank = 'mobile_bank',
   CloudPayments = 'cloudpayments',
   YooKassa = 'yookassa',
   CardToken = 'card_token',
   Bonuses = 'bonuses',
   Alfa = 'alfa',
+  Sbp = 'sbp',
 }
 ```
 
@@ -1092,6 +1094,9 @@ zenky.orders.checkoutOrder(
 ```
 
 Submits the order and returns confirmation and online-payment requirements.
+`online_payment.url` is the payment page URL and `online_payment.transaction_id` is the online payment transaction.
+For SBP payments `online_payment.action` holds an `SbpPaymentAction` (see [SBP Payments](#sbp-payments)).
+`online_payment.payment_page_url` is deprecated: the API does not return it.
 
 #### `getOrderCheckoutUrl`
 
@@ -1117,6 +1122,7 @@ zenky.orders.getOnlinePaymentRedirect(
 ```
 
 Returns a redirect URL for an online payment transaction (if available).
+For SBP payments the response also contains `action` (`SbpPaymentAction`).
 
 #### `retryOnlinePayment`
 
@@ -1125,11 +1131,51 @@ zenky.orders.retryOnlinePayment(
   storeId: string,
   credentials: OrderCredentials,
   request?: OnlinePaymentRedirectRequest,
-): Promise<OnlinePaymentRedirect | null>
+): Promise<RetryOnlinePaymentResult | null>
 ```
 
-Retries an online payment for the order and returns a fresh redirect URL (if available).
+Retries an online payment for the order and returns a fresh redirect URL (if available) and the payment `transaction_id`.
 Used for providers that support retrying a failed payment without creating a new transaction (for example, Альфа-Банк).
+For SBP payments the response also contains `action` (`SbpPaymentAction`).
+
+### SBP Payments
+
+SBP payments use `PaymentMethod.Sbp` (`sbp`). The checkout result, `getOnlinePaymentRedirect` and
+`retryOnlinePayment` return an `SbpPaymentAction` in `action` when the storefront may show the SBP payment:
+
+- `supports_member_selection` — whether the bank list (`getSbpMembers`) can be used;
+- `redirect_url` — SBP payment link;
+- `qr_image_url` — signed URL of the QR code image (usable as `<img src>`), or `null`;
+- `expires_at` — ISO 8601 payment expiration time, or `null`.
+
+#### `getSbpMembers`
+
+```ts
+zenky.orders.getSbpMembers(
+  storeId: string,
+  credentials: OrderCredentials,
+  transactionId: string,
+  request?: ListSbpMembersRequest, // { platform?: SbpPlatform }
+): Promise<SbpMember[]>
+```
+
+Returns banks available for the SBP payment. `platform` (`SbpPlatform.Desktop` by default, `Android`, `Ios`)
+selects the bank app link returned in `SbpMember.url`. The backend orders the list: up to three recently used
+banks first (`last_used: true`), then the rest. The SDK does not reorder it.
+
+#### `recordSbpMemberUsage`
+
+```ts
+zenky.orders.recordSbpMemberUsage(
+  storeId: string,
+  credentials: OrderCredentials,
+  transactionId: string,
+  request: RecordSbpMemberUsageRequest, // { member_id: string }
+): Promise<boolean>
+```
+
+Remembers the bank the customer picked so it is listed first next time. Throws on 404 (not an SBP transaction,
+the payment cannot be shown, or unknown bank) and on 409 `acquiring.sbp.member_usage_conflict`.
 
 ### Totals and Loyalty Calculations
 

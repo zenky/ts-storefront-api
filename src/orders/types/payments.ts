@@ -12,6 +12,7 @@ export enum PaymentMethod {
   CardToken = 'card_token',
   Bonuses = 'bonuses',
   Alfa = 'alfa',
+  Sbp = 'sbp',
 }
 
 export enum OrderPaymentTransactionStatus {
@@ -48,8 +49,46 @@ export interface CloudpaymentsPaymentMeta {
   charged_as: CloudpaymentsChargeType | null;
 }
 
+export enum SbpPlatform {
+  Desktop = 'desktop',
+  Android = 'android',
+  Ios = 'ios',
+}
+
+export interface SbpPaymentAction {
+  supports_member_selection: boolean;
+  redirect_url: string;
+  /** Signed URL of the QR code image. */
+  qr_image_url: string | null;
+  /** ISO 8601 date and time when the SBP payment expires. */
+  expires_at: string | null;
+}
+
+export interface SbpMember {
+  id: string;
+  name: string;
+  logo_url: string;
+  /** Bank app link for the requested platform. */
+  url: string;
+  last_used: boolean;
+}
+
+export interface ListSbpMembersRequest {
+  platform?: SbpPlatform;
+}
+
+export interface RecordSbpMemberUsageRequest {
+  member_id: string;
+}
+
 export interface OnlinePaymentRedirect {
   redirect_url: string | null;
+  /** Present only for SBP payments. */
+  action?: SbpPaymentAction;
+}
+
+export interface RetryOnlinePaymentResult extends OnlinePaymentRedirect {
+  transaction_id: string;
 }
 
 export interface OrderPaymentTransaction {

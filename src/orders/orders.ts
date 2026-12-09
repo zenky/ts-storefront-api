@@ -7,6 +7,7 @@ import {
   ConfirmOrderRequest,
   CreateOrderRequest,
   ListOrdersRequest,
+  ListSbpMembersRequest,
   OnlinePaymentRedirect,
   OnlinePaymentRedirectRequest,
   Order,
@@ -21,7 +22,10 @@ import {
   OrderPromotionReward,
   OrderReview,
   OrderSettings,
+  RecordSbpMemberUsageRequest,
   ResendOrderConfirmationCodeRequest,
+  RetryOnlinePaymentResult,
+  SbpMember,
   SetOrderCustomerRequest,
   SetOrderDeliveryIntervalRequest,
   SetOrderDeliveryRequest,
@@ -44,7 +48,7 @@ export class OrdersResource extends AbstractResource {
 
     return this.getStoreUrl(
       storeId,
-      `/orders/${orderId}${path}${orderToken ? '?token=' + orderToken : ''}`,
+      `/orders/${encodeURIComponent(orderId)}${path}${orderToken ? '?token=' + encodeURIComponent(orderToken) : ''}`,
       request,
     );
   }
@@ -433,7 +437,7 @@ export class OrdersResource extends AbstractResource {
     credentials: OrderCredentials,
     transactionId: string,
   ): Promise<CloudpaymentsTransactionReceipt> {
-    const url = this.getOrderUrl(storeId, credentials, `/payments/${transactionId}/receipt`);
+    const url = this.getOrderUrl(storeId, credentials, `/payments/${encodeURIComponent(transactionId)}/receipt`);
 
     return this.getResponse<CloudpaymentsTransactionReceipt>(
       await this.client.request('GET', url, undefined, this.getApiToken(credentials)),
@@ -446,7 +450,7 @@ export class OrdersResource extends AbstractResource {
     transactionId: string,
     request?: OnlinePaymentRedirectRequest,
   ): Promise<OnlinePaymentRedirect | null> {
-    const url = this.getOrderUrl(storeId, credentials, `/payments/${transactionId}/redirect`);
+    const url = this.getOrderUrl(storeId, credentials, `/payments/${encodeURIComponent(transactionId)}/redirect`);
 
     return this.getResponse<OnlinePaymentRedirect | null>(
       await this.client.request('POST', url, request, this.getApiToken(credentials)),
@@ -457,11 +461,46 @@ export class OrdersResource extends AbstractResource {
     storeId: string,
     credentials: OrderCredentials,
     request?: OnlinePaymentRedirectRequest,
-  ): Promise<OnlinePaymentRedirect | null> {
+  ): Promise<RetryOnlinePaymentResult | null> {
     const url = this.getOrderUrl(storeId, credentials, `/checkout/payments/retry`);
 
-    return this.getResponse<OnlinePaymentRedirect | null>(
+    return this.getResponse<RetryOnlinePaymentResult | null>(
       await this.client.request('POST', url, request, this.getApiToken(credentials)),
     );
+  }
+
+  async getSbpMembers(
+    storeId: string,
+    credentials: OrderCredentials,
+    transactionId: string,
+    request?: ListSbpMembersRequest,
+  ): Promise<SbpMember[]> {
+    const url = this.getOrderUrl(
+      storeId,
+      credentials,
+      `/payments/${encodeURIComponent(transactionId)}/sbp/members`,
+      request,
+    );
+
+    return this.getResponse<SbpMember[]>(
+      await this.client.request('GET', url, undefined, this.getApiToken(credentials)),
+    );
+  }
+
+  async recordSbpMemberUsage(
+    storeId: string,
+    credentials: OrderCredentials,
+    transactionId: string,
+    request: RecordSbpMemberUsageRequest,
+  ): Promise<boolean> {
+    const url = this.getOrderUrl(
+      storeId,
+      credentials,
+      `/payments/${encodeURIComponent(transactionId)}/sbp/members/usage`,
+    );
+
+    await this.client.request('POST', url, request, this.getApiToken(credentials));
+
+    return true;
   }
 }

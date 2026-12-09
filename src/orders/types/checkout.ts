@@ -2,7 +2,7 @@ import { Discount, Phone, PhoneRequest, RecaptchaRequest } from "../../types.ts"
 import { Gender } from "../../customers/types.ts";
 import { ConfirmationMethod, RequestedConfirmationMethod } from "../../authentication/types.ts";
 import { Order } from "./order.ts";
-import { OrderCheckoutTotalPayment } from "./payments.ts";
+import { OrderCheckoutTotalPayment, SbpPaymentAction } from "./payments.ts";
 
 export interface SetOrderCustomerRequest {
   phone?: PhoneRequest;
@@ -44,8 +44,12 @@ export interface OrderCheckoutResult {
   };
   online_payment: {
     required: boolean;
+    url?: string | null;
+    /** @deprecated The API does not return this field, use `url`. */
     payment_page_url: string | null;
     transaction_id: string | null;
+    /** Present only for SBP payments. */
+    action?: SbpPaymentAction;
   };
   order: Order;
 }
