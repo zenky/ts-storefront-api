@@ -581,6 +581,14 @@ zenky.customer.getBonusesBalance(storeId: string, apiToken?: string): Promise<Re
 
 Returns the current loyalty bonus balance.
 
+#### `getLoyaltyProgress`
+
+```ts
+zenky.customer.getLoyaltyProgress(storeId: string, apiToken?: string): Promise<CustomerLoyaltyProgress | null>
+```
+
+Returns the customer's progress in the active bonus campaign (`CustomerLoyaltyProgress` with `CustomerLoyaltyProgressBar[]`), or `null` when there is no active campaign. For `orders_total` bars `required_value` and `current_value` are in kopecks.
+
 ### Customer Push Campaigns
 
 #### `getPushCampaigns`

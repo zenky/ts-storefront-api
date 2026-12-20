@@ -126,6 +126,32 @@ export interface ResolverBonusesBalance {
   resolved_by: string;
 }
 
+export enum CustomerLoyaltyProgressBarType {
+  OrdersCount = 'orders_count',
+  OrdersTotal = 'orders_total',
+}
+
+export interface CustomerLoyaltyProgressBar {
+  /** The API may add new bar types. */
+  type: CustomerLoyaltyProgressBarType | (string & {});
+  /** For `orders_total`, in kopecks. */
+  required_value: number;
+  /** For `orders_total`, in kopecks. May be greater than `required_value`. */
+  current_value: number;
+  /** 0–100. */
+  percentage: number;
+  color: string;
+}
+
+export interface CustomerLoyaltyProgress {
+  type: 'bonuses_campaign';
+  progress_id: string;
+  completed: boolean;
+  label: string;
+  description: string | null;
+  progress: CustomerLoyaltyProgressBar[];
+}
+
 export interface PushCampaign {
   id: string;
   campaign_id: string;

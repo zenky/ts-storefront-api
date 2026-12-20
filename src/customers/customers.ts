@@ -3,7 +3,7 @@ import { InclusionRequest, ListRequest, PaginatedResponse, PaginationRequest } f
 import { DeliveryAddress } from "../addresses/types.ts";
 import { BonusesTransaction, ListCustomerBonusesTransactionsRequest } from "../loyalty/types.ts";
 import {
-  Customer, CustomerPaymentMethod,
+  Customer, CustomerLoyaltyProgress, CustomerPaymentMethod,
   CustomerSettings, DeliveryAddressRequest,
   ExchangeTokenRequest,
   FavoritedItem,
@@ -98,6 +98,12 @@ export class CustomersResource extends AbstractResource {
     const url = this.getStoreUrl(storeId, '/me/loyalty/balance');
 
     return this.getResponse<ResolverBonusesBalance>(await this.client.request('GET', url, null, apiToken));
+  }
+
+  async getLoyaltyProgress(storeId: string, apiToken?: string): Promise<CustomerLoyaltyProgress | null> {
+    const url = this.getStoreUrl(storeId, '/me/loyalty/progress');
+
+    return this.getNullableResponse<CustomerLoyaltyProgress>(await this.client.request('GET', url, null, apiToken));
   }
 
   async getFavorites(storeId: string, apiToken?: string): Promise<FavoritedItem[]> {

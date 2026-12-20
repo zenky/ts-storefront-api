@@ -31,4 +31,13 @@ export abstract class AbstractResource {
 
     return response.data;
   }
+
+  /** Like `getResponse`, but returns `null` when the API responds with `{ "data": null }`. */
+  protected getNullableResponse<T>(response: any): T | null {
+    if (!response || typeof response !== 'object' || !('data' in response)) {
+      throw new Error('getNullableResponse(): Invalid response.');
+    }
+
+    return response.data;
+  }
 }
